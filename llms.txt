@@ -21,3 +21,7 @@ This is a short directory of the business's public website. Published package ra
 ## Project evidence
 
 - [Zirakpur house at plaster stage](https://rnsconstructionmohali.com/zirakpur-house-plaster-construction.html): Actual photographs of a house under construction, not a completed-home or handover claim.
+
+## Policies
+
+- [Privacy policy](https://rnsconstructionmohali.com/privacy.html): How the website handles details sent through its forms and contact links.
