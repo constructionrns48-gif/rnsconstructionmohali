@@ -136,38 +136,6 @@
   }
 })();
 
-;(function () {
-  var nums = document.querySelectorAll('.stats .stat .n');
-  if (!nums.length) return;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  nums.forEach(function (el) {
-    var finalTxt = el.textContent || '';
-    var m = finalTxt.match(/^([\d,]+)(.*)$/);
-    if (!m) return;
-    var target = parseInt(m[1].replace(/,/g, ''), 10);
-    var suffix = m[2];
-    var done = false;
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (e.isIntersecting && !done) {
-          done = true;
-          var t0 = performance.now();
-          var dur = 1300;
-          var tick = function (t) {
-            var p = Math.min(1, (t - t0) / dur);
-            var eased = 1 - Math.pow(1 - p, 3);
-            el.textContent = Math.round(target * eased).toLocaleString('en-US') + suffix;
-            if (p < 1) requestAnimationFrame(tick); else el.textContent = finalTxt;
-          };
-          requestAnimationFrame(tick);
-          io.disconnect();
-        }
-      });
-    }, { threshold: 0.4 });
-    io.observe(el);
-  });
-})();
-
 /* RNS admin content overlay */
 (function(){var s=document.createElement("script");s.src="/rns-overlay.js";s.defer=true;document.head.appendChild(s);})();
 
