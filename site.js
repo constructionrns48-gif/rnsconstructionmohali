@@ -32,6 +32,7 @@
       m.style.cssText = 'position:absolute;left:0;right:0;top:100%;height:calc(100dvh - ' + document.querySelector('.header .wrap').getBoundingClientRect().bottom + 'px - 72px - env(safe-area-inset-bottom, 0px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;';
       m.innerHTML = '<a href="/">Home</a><a href="/calculator.html">Cost Calculator</a><details class="m-services"><summary>Services <span aria-hidden="true">⌄</span></summary><a href="/services.html">All Services</a>' +
         '<a href="/services-house-construction.html">House Construction</a>' +
+        (/^\/(index\.html|best-construction-company-mohali\.html)?$/.test(location.pathname) ? '' : '<a href="/earthquake-resistant-house-construction-mohali.html">Earthquake-Resistant Construction</a>') +
         '<a href="/services-commercial-building.html">Commercial Building Construction</a>' +
         '<a href="/services-turnkey-projects.html">Turnkey Projects</a>' +
         '<a href="/services-architectural-design.html">Architectural &amp; Structural Design</a>' +
