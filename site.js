@@ -54,7 +54,23 @@
 
   // Enquiry form -> WhatsApp
   var eform = document.querySelector('form.enq-form');
+  var cstatus = null;
   if (eform) {
+    // Hidden honeypot field (real visitors never see or fill it) and a short consent note
+    var hpWrap = document.createElement('div');
+    hpWrap.setAttribute('aria-hidden', 'true');
+    hpWrap.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden';
+    hpWrap.innerHTML = '<label>Leave this empty<input type="text" name="website_url" tabindex="-1" autocomplete="off"></label>';
+    eform.appendChild(hpWrap);
+    var note = document.createElement('p');
+    note.className = 'enq-note';
+    note.style.cssText = 'margin:10px 0 0;font-size:.82rem;opacity:.8';
+    note.textContent = 'When you submit, RNS Construction saves your name, mobile number and project details to follow up on your enquiry, even if you do not send the WhatsApp message.';
+    eform.appendChild(note);
+    cstatus = document.createElement('p');
+    cstatus.className = 'enq-status'; cstatus.setAttribute('role', 'status');
+    cstatus.style.cssText = 'margin:8px 0 0;font-size:.9rem;font-weight:600';
+    eform.appendChild(cstatus);
     eform.addEventListener('submit', function (e) {
       e.preventDefault();
       var get = function (n) { var el = eform.elements.namedItem(n); return el && el.value ? el.value.trim() : ''; };
@@ -71,6 +87,18 @@
       if (btn) btn.textContent = 'Opening WhatsApp...';
       window.open(waMsg(lines.join('\n')), '_blank');
       if (btn) { btn.textContent = 'Enquiry opened in WhatsApp'; setTimeout(function () { btn.textContent = 'Submit Enquiry on WhatsApp'; }, 4000); }
+      // Also save the enquiry in the RNS CRM (server-side proxy keeps the token off the page)
+      var hp = eform.elements.namedItem('website_url');
+      var req = [];
+      if (get('property-type')) req.push('Property type: ' + get('property-type'));
+      if (get('message')) req.push(get('message'));
+      req.push('Page: ' + location.pathname);
+      var crm = { name: name, phone: phone, location: get('location'), project_type: get('service'), plot_size: get('area'), requirements: req.join('. '), consent: true, website_url: hp ? hp.value : '' };
+      fetch(window.RNS_INTAKE_URL || 'https://rns-enquiry-intake.constructionrns48.workers.dev/', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(crm)
+      }).then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (j) { if (j && j.ok && cstatus) cstatus.textContent = 'Enquiry received. Thank you.'; })
+        .catch(function () {});
     });
   }
 
