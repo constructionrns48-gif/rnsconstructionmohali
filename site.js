@@ -241,3 +241,17 @@ body::after{display:none!important}
 
 /* Wrap the existing header only when its unwrapped layout actually exceeds the viewport. */
 (function(){var h=document.querySelector('.header'),wrap=h&&h.querySelector('.wrap');if(!wrap)return;var queued=false;function fit(){queued=false;h.classList.remove('rns-header-tight');if(innerWidth<=768)return;var limit=document.documentElement.clientWidth;var overflow=Array.from(wrap.children).some(function(e){return e.getBoundingClientRect().right>limit+1});if(overflow)h.classList.add('rns-header-tight')}function schedule(){if(!queued){queued=true;requestAnimationFrame(fit)}}addEventListener('resize',schedule);if(document.fonts)document.fonts.ready.then(schedule);if(window.ResizeObserver){var ro=new ResizeObserver(schedule);ro.observe(wrap);Array.from(wrap.children).forEach(function(e){ro.observe(e)})}schedule()})();
+
+/* Ask RNS launcher: more visible (gold pill with label, soft pulse a few times), 6 December 2026. */
+(function(){
+  if(document.getElementById('rns-ask-hl'))return;
+  var st=document.createElement('style');st.id='rns-ask-hl';
+  st.textContent=`
+.rns-chat-launch,.rns-mobile-actions .rns-chat-launch{width:auto!important;height:44px!important;flex:0 0 auto!important;padding:0 16px 0 13px!important;gap:7px;background:linear-gradient(135deg,#E3B24F,#C98F26)!important;color:#0B1F33!important;border:1.5px solid rgba(255,255,255,.55)!important;border-radius:999px!important;font-size:.86rem!important;font-weight:700;letter-spacing:.01em;box-shadow:0 8px 22px rgba(201,143,38,.45)!important;animation:rnsAskPulse 2.6s ease-out 1.2s 4}
+.rns-chat-launch svg{stroke:#0B1F33!important;width:20px;height:20px}
+.rns-chat-launch:hover{background:linear-gradient(135deg,#EDBE5E,#D49A2E)!important}
+@keyframes rnsAskPulse{0%{box-shadow:0 8px 22px rgba(201,143,38,.45),0 0 0 0 rgba(227,178,79,.55)}70%{box-shadow:0 8px 22px rgba(201,143,38,.45),0 0 0 14px rgba(227,178,79,0)}100%{box-shadow:0 8px 22px rgba(201,143,38,.45),0 0 0 0 rgba(227,178,79,0)}}
+@media (prefers-reduced-motion:reduce){.rns-chat-launch,.rns-mobile-actions .rns-chat-launch{animation:none}}
+`;
+  document.head.appendChild(st);
+})();
