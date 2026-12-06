@@ -142,6 +142,42 @@
       close.addEventListener('click', function () { panel.remove(); launch.setAttribute('aria-expanded', 'false'); });
       head.appendChild(close);
       var body = document.createElement('div'); body.className = 'rns-chat-body';
+      if (!document.getElementById('rns-chat-s-css')) {
+        var sc = document.createElement('style'); sc.id = 'rns-chat-s-css';
+        sc.textContent = '.rns-chat-s{box-sizing:border-box;width:100%;border:1px solid #CBD5E1;border-radius:12px;padding:11px 14px;font-size:.9rem;font-family:inherit;color:var(--navy,#0B1F3A);margin-bottom:10px}.rns-chat-s:focus{outline:none;border-color:var(--gold,#b98715)}.rns-chat-sr{margin-bottom:6px}.rns-chat-sr a{display:block;box-sizing:border-box;text-decoration:none;background:var(--grey,#F1F5F9);border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;margin-bottom:8px;font-weight:600;font-size:.88rem;color:var(--navy,#0B1F3A)}.rns-chat-sr a:hover,.rns-chat-sr a.first{border-color:var(--gold,#b98715);background:#FBF6EA}.rns-chat-sr .none{font-size:.84rem;color:#64748B;padding:2px 2px 8px}';
+        document.head.appendChild(sc);
+      }
+      var sInput = document.createElement('input'); sInput.type = 'search'; sInput.className = 'rns-chat-s'; sInput.placeholder = 'Search a page, e.g. kitchen, Mohali'; sInput.setAttribute('aria-label', 'Search pages on this site'); sInput.autocomplete = 'off';
+      var sRes = document.createElement('div'); sRes.className = 'rns-chat-sr';
+      var PAGES = window.__rnsPages || null;
+      var ALIAS = { kitchen: 'modular-kitchen-mohali.html', rasoi: 'modular-kitchen-mohali.html', mohali: 'areas-mohali.html', chandigarh: 'areas-chandigarh.html', zirakpur: 'areas-zirakpur.html', panchkula: 'areas-panchkula.html', kharar: 'areas-kharar.html', cost: 'house-construction-cost-mohali-2026.html', price: 'house-construction-cost-mohali-2026.html', rate: 'construction-cost-per-sq-ft-punjab.html', calculator: 'calculator.html', interior: 'services-interior-design.html', renovation: 'services-renovation.html', waterproofing: 'roof-terrace-waterproofing-mohali.html', leakage: 'roof-terrace-waterproofing-mohali.html', painting: 'house-painting-mohali.html', projects: 'projects.html', faq: 'faq.html', jobs: 'construction-jobs-mohali.html', reviews: 'testimonials.html' };
+      function runSearch() {
+        var q = sInput.value.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').trim();
+        sRes.innerHTML = '';
+        if (!q) return;
+        if (!PAGES) { sRes.innerHTML = '<div class="none">Loading...</div>'; return; }
+        var words = q.split(/\s+/), scored = [];
+        PAGES.forEach(function (p) {
+          var title = p[1].toLowerCase(), file = p[0].replace('.html', '').replace(/-/g, ' '), sc = 0, ok = true;
+          words.forEach(function (w) {
+            var t = title.split(/[^a-z0-9]+/).some(function (x) { return x.indexOf(w) === 0; });
+            var f = file.indexOf(w) > -1;
+            if (t) sc += 3; else if (f) sc += 1; else ok = false;
+          });
+          if (!ok) return;
+          if (ALIAS[q] === p[0]) sc += 20;
+          scored.push([sc, p]);
+        });
+        scored.sort(function (a, b) { return b[0] - a[0] || a[1][1].length - b[1][1].length; });
+        if (!scored.length) { sRes.innerHTML = '<div class="none">No page found for that word. Try another word, or use the buttons below.</div>'; return; }
+        scored.slice(0, 5).forEach(function (r, i) {
+          var a = document.createElement('a'); a.href = '/' + r[1][0]; a.textContent = r[1][1]; if (i === 0) a.className = 'first'; sRes.appendChild(a);
+        });
+      }
+      sInput.addEventListener('input', runSearch);
+      sInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var f = sRes.querySelector('a'); if (f) window.location.href = f.getAttribute('href'); } });
+      if (!PAGES) { fetch('/rns-search-index.json').then(function (r) { return r.json(); }).then(function (d) { window.__rnsPages = d; PAGES = d; runSearch(); }).catch(function () {}); }
+      body.appendChild(sInput); body.appendChild(sRes);
       Object.keys(CHAT).forEach(function (k) {
         var q = document.createElement('button'); q.className = 'rns-chat-q'; q.textContent = k;
         q.addEventListener('click', function () {
